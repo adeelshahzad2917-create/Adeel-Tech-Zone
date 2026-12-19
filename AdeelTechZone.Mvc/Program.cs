@@ -29,6 +29,21 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var userManager = context.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.GetUserAsync(context.User);
+        if (user is not null &&
+            !await userManager.IsInRoleAsync(user, "Admin") &&
+            !await userManager.IsInRoleAsync(user, "Customer"))
+        {
+            await userManager.AddToRoleAsync(user, "Customer");
+        }
+    }
+    await next();
+});
 app.UseAuthorization();
 using (var scope = app.Services.CreateScope())
 {
