@@ -37,6 +37,7 @@ public static class SeedData
         }
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
         if (!await roles.RoleExistsAsync("Admin")) await roles.CreateAsync(new IdentityRole("Admin"));
+        if (!await roles.RoleExistsAsync("Customer")) await roles.CreateAsync(new IdentityRole("Customer"));
         var config = services.GetRequiredService<IConfiguration>();
         var email = config["Admin:Email"] ?? Environment.GetEnvironmentVariable("ADMIN_EMAIL");
         var password = config["Admin:Password"] ?? Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
