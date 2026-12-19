@@ -24,7 +24,7 @@ jobs:
       - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --no-restore
       - name: Generate first EF Core migration when missing
         run: |
-          dotnet tool install --global dotnet-ef --version 10.0.0
+          dotnet tool install --global dotnet-ef --version 10.0.16
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           if [ ! -d AdeelTechZone.Mvc/Migrations ]; then
             dotnet ef migrations add InitialCreate --project AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
