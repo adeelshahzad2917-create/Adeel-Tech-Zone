@@ -16,6 +16,7 @@ public class CartService(ApplicationDbContext db, IHttpContextAccessor accessor)
     public async Task AddAsync(int id,int quantity=1)
     {
         var p = await db.Products.SingleOrDefaultAsync(x => x.Id == id && x.IsActive) ?? throw new InvalidOperationException("Product not found.");
+        if(p.Stock<1)throw new InvalidOperationException("Product is out of stock.");
         var lines=Get(); var line=lines.FirstOrDefault(x=>x.ProductId==id);
         if (line is null) lines.Add(new CartLine(p.Id,p.Name,p.Price,p.ImageUrl,Math.Clamp(quantity,1,p.Stock),p.Stock));
         else { var next=Math.Min(p.Stock,line.Quantity+quantity); lines[lines.IndexOf(line)]=line with { Quantity=next, AvailableStock=p.Stock }; }
