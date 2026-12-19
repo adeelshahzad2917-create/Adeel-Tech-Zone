@@ -23,9 +23,10 @@ Use the local URL printed in the terminal.
 ### Docker
 From the repository root:
 ```powershell
+$env:MSSQL_SA_PASSWORD="Use-A-Strong-Unique-Password!123"
 docker compose up --build
 ```
-Open http://localhost:8080. Change the development SQL Server password in `docker-compose.yml` before using it beyond a local test.
+Open http://localhost:8080. Docker Compose reads the SQL Server password from your environment; do not commit it.
 
 ### Automated checks
 ```powershell
