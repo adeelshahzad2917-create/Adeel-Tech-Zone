@@ -1,0 +1,5 @@
+@model IEnumerable<Product>
+@{ViewData["Title"]="Shop";}
+<section class="section"><div class="section-head"><div><span class="eyebrow">THE COLLECTION</span><h1>Find your <em>next favourite.</em></h1><p>Browse practical tech essentials selected for everyday life.</p></div></div>
+<form method="get" class="filters"><input name="q" value="@ViewBag.Query" placeholder="Search products..."/><select name="category"><option value="">All categories</option>@foreach(Category c in ViewBag.Categories){<option value="@c.Id" selected="@(ViewBag.Category==c.Id)">@c.Name</option>}</select><select name="sort"><option value="featured">Featured</option><option value="price-low" selected="@(ViewBag.Sort=="price-low")">Price: low to high</option><option value="price-high" selected="@(ViewBag.Sort=="price-high")">Price: high to low</option><option value="name" selected="@(ViewBag.Sort=="name")">Name</option></select><button class="button">Apply</button></form>
+<div class="product-grid">@foreach(var p in Model){<partial name="_ProductCard" model="p"/>}</div>@if(!Model.Any()){<div class="empty"><h2>No products found</h2><p>Try another search or category.</p></div>}</section>
