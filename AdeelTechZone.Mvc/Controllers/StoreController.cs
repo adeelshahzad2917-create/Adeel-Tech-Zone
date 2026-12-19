@@ -16,6 +16,8 @@ public class StoreController(ApplicationDbContext db) : Controller
     public async Task<IActionResult> Details(int id)
     {
         var product=await db.Products.Include(x=>x.Category).SingleOrDefaultAsync(x=>x.Id==id&&x.IsActive);
-        if(product is null)return NotFound();\n        ViewBag.Reviews=await db.Reviews.Include(x=>x.User).Where(x=>x.ProductId==id&&x.IsApproved).OrderByDescending(x=>x.CreatedAtUtc).ToListAsync();\n        return View(product);
+        if(product is null)return NotFound();
+        ViewBag.Reviews=await db.Reviews.Include(x=>x.User).Where(x=>x.ProductId==id&&x.IsApproved).OrderByDescending(x=>x.CreatedAtUtc).ToListAsync();
+        return View(product);
     }
 }
