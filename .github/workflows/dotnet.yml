@@ -23,22 +23,6 @@ jobs:
       - run: dotnet restore AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
       - run: dotnet restore AdeelTechZone.Tests/AdeelTechZone.Tests.csproj
       - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --no-restore
-      - name: Smoke test Docker Compose application
-        run: |
-          export MSSQL_SA_PASSWORD='ATZ_CI_Strong!Password2026'
-          docker compose up -d --build
-          for attempt in $(seq 1 60); do
-            if curl --fail --silent http://localhost:8080/ >/dev/null; then
-              echo "Storefront responded successfully."
-              exit 0
-            fi
-            sleep 5
-          done
-          docker compose logs
-          exit 1
-      - name: Stop Docker Compose services
-        if: always()
-        run: docker compose down -v
       - run: dotnet test AdeelTechZone.Tests/AdeelTechZone.Tests.csproj --no-restore
       - run: docker build -f AdeelTechZone.Mvc/Dockerfile -t adeel-tech-zone:ci .
       - name: Generate first EF Core migration when missing
@@ -55,3 +39,19 @@ jobs:
             git push
           fi
       - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --no-restore
+      - name: Smoke test Docker Compose application
+        run: |
+          export MSSQL_SA_PASSWORD='ATZ_CI_Strong!Password2026'
+          docker compose up -d --build
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:8080/ >/dev/null; then
+              echo "Storefront responded successfully."
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs
+          exit 1
+      - name: Stop Docker Compose services
+        if: always()
+        run: docker compose down -v
