@@ -4,13 +4,30 @@ on:
     branches: [ main, feature/aspnet-core-mvc-10 ]
   pull_request:
     branches: [ main ]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
       - run: dotnet restore AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
+      - name: Generate first EF Core migration when missing
+        run: |
+          dotnet tool install --global dotnet-ef --version 10.0.0
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          if [ ! -d AdeelTechZone.Mvc/Migrations ]; then
+            dotnet ef migrations add InitialCreate --project AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add AdeelTechZone.Mvc/Migrations
+            git commit -m "Add EF Core initial migration [skip ci]"
+            git push
+          fi
       - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --no-restore
