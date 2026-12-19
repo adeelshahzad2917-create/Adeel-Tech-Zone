@@ -1,0 +1,57 @@
+name: ASP.NET Core CI
+on:
+  push:
+    branches: [ main, feature/aspnet-core-mvc-10 ]
+  pull_request:
+    branches: [ main ]
+concurrency:
+  group: mvc-ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
+      - run: dotnet restore AdeelTechZone.Tests/AdeelTechZone.Tests.csproj
+      - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --no-restore
+      - run: dotnet test AdeelTechZone.Tests/AdeelTechZone.Tests.csproj --no-restore
+      - run: docker build -f AdeelTechZone.Mvc/Dockerfile -t adeel-tech-zone:ci .
+      - name: Generate first EF Core migration when missing
+        run: |
+          dotnet tool install --global dotnet-ef --version 10.0.16
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          if [ ! -d AdeelTechZone.Mvc/Migrations ]; then
+            dotnet ef migrations add InitialCreate --project AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add AdeelTechZone.Mvc/Migrations
+            git commit -m "Add EF Core initial migration [skip ci]"
+            git push
+          fi
+      - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --no-restore
+      - name: Smoke test Docker Compose application
+        run: |
+          export MSSQL_SA_PASSWORD='ATZ_CI_Strong!Password2026'
+          docker compose up -d --build
+          for attempt in $(seq 1 20); do
+            if curl --max-time 3 --fail --silent http://localhost:8080/ >/dev/null; then
+              echo "Storefront responded successfully."
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+      - name: Stop Docker Compose services
+        if: always()
+        run: docker compose down -v
