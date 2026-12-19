@@ -2,6 +2,7 @@ using AdeelTechZone.Mvc.Data;
 using AdeelTechZone.Mvc.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -26,6 +27,15 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment()) { app.UseExceptionHandler("/Home/Error"); app.UseHsts(); }
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+var legacyImagesPath = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "public", "images"));
+if (Directory.Exists(legacyImagesPath))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(legacyImagesPath),
+        RequestPath = "/images"
+    });
+}
 app.UseRouting();
 app.UseSession();
 app.UseAuthentication();
