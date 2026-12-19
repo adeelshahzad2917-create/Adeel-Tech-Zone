@@ -11,13 +11,11 @@ This is the ASP.NET Core MVC implementation added alongside the existing React +
 Open `AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj`, set it as startup project, and run. The default connection uses SQL Server LocalDB.
 
 ## Database initialization
-The application currently calls EF Core migrations on startup. Generate the initial migration once from the project directory:
+The application initializes the SQL Server schema on first launch using EF Core EnsureCreated. Start the app with:
 ```powershell
-dotnet tool install --global dotnet-ef
-dotnet ef migrations add InitialCreate
-dotnet ef database update
 dotnet run
 ```
+For future schema evolution, switch to EF Core migrations before production deployment.
 
 ## Admin setup
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables before first run. The seeder creates the Admin role and grants it to that account. Do not commit credentials.
