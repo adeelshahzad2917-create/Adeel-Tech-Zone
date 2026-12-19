@@ -17,8 +17,8 @@ public class CheckoutController(ApplicationDbContext db,CartService cart) : Cont
         await using var tx=await db.Database.BeginTransactionAsync();
         var ids=lines.Select(x=>x.ProductId).ToList();var products=await db.Products.Where(x=>ids.Contains(x.Id)&&x.IsActive).ToDictionaryAsync(x=>x.Id);
         if(lines.Any(x=>!products.ContainsKey(x.ProductId)||products[x.ProductId].Stock<x.Quantity)){ModelState.AddModelError("","Stock changed. Please review your cart.");return View(input);}
-        var subtotal=0m;var order=new Order{UserId=User.FindFirstValue(ClaimTypes.NameIdentifier)!,CustomerName=input.CustomerName,Email=input.Email,Phone=input.Phone,ShippingAddress=input.ShippingAddress,DeliveryFee=lines.Sum(x=>x.LineTotal)>=5000?0:250};
-        foreach(var line in lines){var p=products[line.ProductId];p.Stock-=line.Quantity;subtotal+=p.Price*line.Quantity;order.Items.Add(new OrderItem{ProductId=p.Id,ProductName=p.Name,UnitPrice=p.Price,Quantity=line.Quantity});}
+        var subtotal=lines.Sum(line=>products[line.ProductId].Price*line.Quantity);var order=new Order{UserId=User.FindFirstValue(ClaimTypes.NameIdentifier)!,CustomerName=input.CustomerName,Email=input.Email,Phone=input.Phone,ShippingAddress=input.ShippingAddress,DeliveryFee=subtotal>=5000?0:250};
+        foreach(var line in lines){var p=products[line.ProductId];p.Stock-=line.Quantity;order.Items.Add(new OrderItem{ProductId=p.Id,ProductName=p.Name,UnitPrice=p.Price,Quantity=line.Quantity});}
         order.Subtotal=subtotal;order.Total=subtotal+order.DeliveryFee;db.Orders.Add(order);await db.SaveChangesAsync();await tx.CommitAsync();cart.Clear();
         return RedirectToAction(nameof(Confirmation),new{id=order.Id});
     }
