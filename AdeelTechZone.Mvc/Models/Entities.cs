@@ -43,6 +43,7 @@ public class Order
     public decimal DeliveryFee { get; set; }
     public decimal Total { get; set; }
     public string PaymentMethod { get; set; } = "Cash on Delivery";
+    [StringLength(30)] public string PaymentStatus { get; set; } = "Unpaid";
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
@@ -56,4 +57,28 @@ public class OrderItem
     public string ProductName { get; set; } = "";
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
+}
+public class CustomerAddress
+{
+    public int Id { get; set; }
+    [Required] public string UserId { get; set; } = "";
+    public ApplicationUser? User { get; set; }
+    [Required, StringLength(80)] public string Label { get; set; } = "Home";
+    [Required, StringLength(300)] public string AddressLine { get; set; } = "";
+    [Required, StringLength(60)] public string City { get; set; } = "";
+    [StringLength(20)] public string? PostalCode { get; set; }
+    [StringLength(30)] public string? Phone { get; set; }
+    public bool IsDefault { get; set; }
+}
+public class Review
+{
+    public int Id { get; set; }
+    public int ProductId { get; set; }
+    public Product? Product { get; set; }
+    [Required] public string UserId { get; set; } = "";
+    public ApplicationUser? User { get; set; }
+    [Range(1,5)] public int Rating { get; set; }
+    [Required, StringLength(1000)] public string Comment { get; set; } = "";
+    public bool IsApproved { get; set; }
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
