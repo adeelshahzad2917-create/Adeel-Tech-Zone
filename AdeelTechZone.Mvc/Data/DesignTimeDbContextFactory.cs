@@ -8,7 +8,7 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
     public ApplicationDbContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer("Server=localhost;Database=AdeelTechZoneDesignTime;User Id=sa;Password=Temporary_Only!123;TrustServerCertificate=True")
+            .UseSqlServer("Server=localhost;Database=AdeelTechZoneDesignTime;Trusted_Connection=True;TrustServerCertificate=True")
             .Options;
         return new ApplicationDbContext(options);
     }
