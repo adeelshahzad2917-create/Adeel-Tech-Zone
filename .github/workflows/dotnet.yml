@@ -21,6 +21,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet restore AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
+      - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --no-restore
       - name: Generate first EF Core migration when missing
         run: |
           dotnet tool install --global dotnet-ef --version 10.0.0
