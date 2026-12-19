@@ -44,7 +44,7 @@ jobs:
           export MSSQL_SA_PASSWORD='ATZ_CI_Strong!Password2026'
           docker compose up -d --build
           for attempt in $(seq 1 60); do
-            if curl --fail --silent http://localhost:8080/ >/dev/null; then
+            if curl --max-time 5 --fail --silent http://localhost:8080/ >/dev/null; then
               echo "Storefront responded successfully."
               exit 0
             fi
