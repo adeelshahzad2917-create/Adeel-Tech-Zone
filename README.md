@@ -1,4 +1,50 @@
-# Adeel Tech Zone — React E-commerce Website
+# Adeel Tech Zone — Full E-Commerce Project
+
+This repository preserves the original React + Vite storefront and adds a database-backed **ASP.NET Core MVC 10** application in `AdeelTechZone.Mvc/`. The MVC version is the academic backend/full-stack implementation; the React app remains available and has not been deleted.
+
+## ASP.NET Core MVC 10 application
+
+**Stack:** C#, ASP.NET Core MVC 10, SQL Server, EF Core Code-First + migrations, ASP.NET Core Identity, Docker, Docker Compose, GitHub Actions.
+
+### Run in Visual Studio
+1. Install .NET 10 SDK and SQL Server LocalDB (Visual Studio Installer → Data storage and processing).
+2. Open `AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj` in Visual Studio.
+3. Set it as the startup project and run. The application applies EF Core migrations and seeds the catalogue on startup.
+4. To create an administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables before the first run. Never commit real credentials.
+
+### Run from terminal
+```powershell
+cd AdeelTechZone.Mvc
+dotnet restore
+dotnet run
+```
+Use the local URL printed in the terminal.
+
+### Docker
+From the repository root:
+```powershell
+docker compose up --build
+```
+Open http://localhost:8080. Change the development SQL Server password in `docker-compose.yml` before using it beyond a local test.
+
+### Automated checks
+```powershell
+dotnet test AdeelTechZone.Tests/AdeelTechZone.Tests.csproj
+```
+GitHub Actions restores, builds, tests, builds the Docker image, and generates the initial EF Core migration when it is missing.
+
+### MVC modules
+- Customer registration, login/logout, role-based Admin access and profile editing
+- Customer delivery-address management and order history/details
+- Product browsing, details, search, category filtering and price sorting
+- Session cart, quantity/stock validation, checkout and Cash on Delivery
+- Persistent orders, order status tracking and inventory updates on cancellation
+- Admin dashboard, product CRUD/visibility, product image upload, category management, customer listing, review moderation and sales reports
+- Responsive storefront and Docker packaging
+
+**Azure deployment is intentionally not included** because it was excluded from the instructor's implementation scope for this project.
+
+---
 
 A responsive React + JSX storefront created from the original Adeel Tech Zone student project. It keeps the supplied product images and product ideas, and upgrades the old standalone HTML pages into a component-based application.
 
