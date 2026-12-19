@@ -1,0 +1,16 @@
+name: ASP.NET Core CI
+on:
+  push:
+    branches: [ main, feature/aspnet-core-mvc-10 ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
+      - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --no-restore
