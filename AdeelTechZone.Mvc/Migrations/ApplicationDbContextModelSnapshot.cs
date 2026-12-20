@@ -234,9 +234,6 @@ namespace AdeelTechZone.Mvc.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("OrderId1")
-                        .HasColumnType("int");
-
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
@@ -254,8 +251,6 @@ namespace AdeelTechZone.Mvc.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
-
-                    b.HasIndex("OrderId1");
 
                     b.ToTable("OrderItems");
                 });
@@ -510,15 +505,11 @@ namespace AdeelTechZone.Mvc.Migrations
 
             modelBuilder.Entity("AdeelTechZone.Mvc.Models.OrderItem", b =>
                 {
-                    b.HasOne("AdeelTechZone.Mvc.Models.Order", null)
+                    b.HasOne("AdeelTechZone.Mvc.Models.Order", "Order")
                         .WithMany("Items")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("AdeelTechZone.Mvc.Models.Order", "Order")
-                        .WithMany()
-                        .HasForeignKey("OrderId1");
 
                     b.Navigation("Order");
                 });
