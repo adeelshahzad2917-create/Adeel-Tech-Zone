@@ -20,7 +20,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<Order>().Property(x => x.Subtotal).HasPrecision(12,2);
         builder.Entity<Order>().Property(x => x.DeliveryFee).HasPrecision(12,2);
         builder.Entity<OrderItem>().Property(x => x.UnitPrice).HasPrecision(12,2);
-        builder.Entity<OrderItem>().HasOne<Order>().WithMany(x => x.Items).HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<OrderItem>().HasOne(x => x.Order).WithMany(x => x.Items).HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Product>().HasIndex(x => x.Name);
         builder.Entity<Order>().HasIndex(x => new { x.UserId, x.CreatedAtUtc });
         builder.Entity<Review>().HasIndex(x => new { x.ProductId, x.UserId }).IsUnique();
