@@ -1,0 +1,6 @@
+@model IEnumerable<Product>
+@{ViewData["Title"]="Home";}
+<section class="hero"><div class="hero-copy"><span class="eyebrow">YOUR TECH, YOUR WAY</span><h1>Make room for<br/><em>better tech.</em></h1><p>Discover everyday gadgets, trusted mobile accessories and smart essentials — all in one place.</p><a class="button" asp-controller="Store" asp-action="Index">Explore collection →</a></div><div class="hero-art"><div class="hero-orb">ATZ</div><span>SMART CHOICES. EVERY DAY.</span></div></section>
+<section class="trust-row"><div>🚚 <b>Convenient delivery</b><small>Across Pakistan</small></div><div>🛡️ <b>Shop with confidence</b><small>Quality-first selection</small></div><div>🎧 <b>Here to help</b><small>Friendly support</small></div></section>
+<section class="section"><div class="section-head"><div><span class="eyebrow">THE GOOD STUFF</span><h2>Popular <em>right now.</em></h2></div><a asp-controller="Store" asp-action="Index">Shop everything →</a></div><div class="product-grid">@foreach(var p in Model){<partial name="_ProductCard" model="p"/>}</div></section>
+<section class="about-strip" id="about"><h2>Small details. <em>Big difference.</em></h2><p>From the sound in your ears to the signal in your home, find the tech that keeps you moving.</p></section>

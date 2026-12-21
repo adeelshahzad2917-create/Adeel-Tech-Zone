@@ -1,0 +1,23 @@
+# Build outputs
+**/bin/
+**/obj/
+node_modules/
+dist/
+.vs/
+.vscode/*.log
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# IDE / OS files
+.DS_Store
+Thumbs.db
+
+# Runtime uploads / local databases
+AdeelTechZone.Mvc/wwwroot/uploads/
+*.mdf
+*.ldf
+*.sqlite

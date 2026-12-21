@@ -1,0 +1,41 @@
+name: Adeel Tech Zone CI
+
+on:
+  push:
+    branches: [ main, feature/final-project-hardening ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: atz-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: React storefront build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  backend:
+    name: ASP.NET Core MVC build and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj
+      - run: dotnet restore AdeelTechZone.Tests/AdeelTechZone.Tests.csproj
+      - run: dotnet build AdeelTechZone.Mvc/AdeelTechZone.Mvc.csproj --configuration Release --no-restore
+      - run: dotnet test AdeelTechZone.Tests/AdeelTechZone.Tests.csproj --configuration Release --no-restore
+      - run: docker build -f AdeelTechZone.Mvc/Dockerfile -t adeel-tech-zone:ci .
